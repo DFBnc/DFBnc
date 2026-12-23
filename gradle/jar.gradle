@@ -38,10 +38,17 @@ def bundledVersion = { String group, String name ->
     }
 }
 
+def parserVersion = { String name, String path ->
+    findProject(':parser')
+        // The modules are versioned separately, so ask the project rather than git.
+        ? provider { "local: ${project(path).version}".toString() }
+        : bundledVersion('com.dmdirc', name)
+}
+
 def versions = [
     'dfbnc'        : gitVersion(projectDir),
-    'parser-common': bundledVersion('com.dmdirc', 'parser-common'),
-    'parser-irc'   : bundledVersion('com.dmdirc', 'parser-irc'),
+    'parser-common': parserVersion('parser-common', ':parser:common'),
+    'parser-irc'   : parserVersion('parser-irc', ':parser:irc'),
     'sockets'      : findProject(':sockets')
         ? gitVersion(file('modules/sockets')).map { "local: ${it}".toString() }
         : bundledVersion('com.dfbnc', 'sockets'),
