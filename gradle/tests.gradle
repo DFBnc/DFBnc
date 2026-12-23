@@ -1,18 +1,23 @@
-tasks.withType(Test) {
+tasks.withType(Test).configureEach {
     testLogging {
-        events "passed", "skipped", "failed", "standardOut", "standardError"
-        showExceptions true
-        exceptionFormat "full"
-        showCauses true
-        showStackTraces true
+        events 'passed', 'skipped', 'failed', 'standardOut', 'standardError'
+        showExceptions = true
+        exceptionFormat = 'full'
+        showCauses = true
+        showStackTraces = true
+    }
 
-        afterSuite { desc, result ->
-            if (!desc.parent) { // will match the outermost suite
-                def output = "Results: ${result.resultType} (${result.testCount} tests, ${result.successfulTestCount} successes, ${result.failedTestCount} failures, ${result.skippedTestCount} skipped)"
-                def startItem = '|  ', endItem = '  |'
-                def repeatLength = startItem.length() + output.length() + endItem.length()
-                println('\n' + ('-' * repeatLength) + '\n' + startItem + output + endItem + '\n' + ('-' * repeatLength))
+    addTestListener(new TestListener() {
+        void beforeSuite(TestDescriptor suite) { }
+        void beforeTest(TestDescriptor test) { }
+        void afterTest(TestDescriptor test, TestResult result) { }
+
+        void afterSuite(TestDescriptor suite, TestResult result) {
+            if (!suite.parent) { // will match the outermost suite
+                def output = "|  Results: ${result.resultType} (${result.testCount} tests, ${result.successfulTestCount} successes, ${result.failedTestCount} failures, ${result.skippedTestCount} skipped)  |"
+                def line = '-' * output.length()
+                println("\n${line}\n${output}\n${line}")
             }
         }
-    }
+    })
 }
